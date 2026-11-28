@@ -39,6 +39,7 @@ public sealed unsafe class FunModule : IDisposable, IRequiredService
     private readonly NpcCustomizeSet         _npcs;
     private readonly StainId[]               _stains;
     private readonly FestivalNotification    _notification;
+    private readonly DayChangeTracker        _dayChangeTracker;
 
     public  FestivalType CurrentFestival { get; private set; } = FestivalType.None;
     private FunEquipSet? _festivalSet;
@@ -79,30 +80,31 @@ public sealed unsafe class FunModule : IDisposable, IRequiredService
     internal void ResetFestival()
         => OnDayChange(DateTime.Now.Day, DateTime.Now.Month, DateTime.Now.Year);
 
-    public FunModule(IDalamudPluginInterface pi, CodeService codes, CustomizeService customizations, ItemManager items, Configuration config,
+    public FunModule(CodeService codes, CustomizeService customizations, ItemManager items, Configuration config,
         StateManager stateManager, ActorObjectManager objects, DesignConverter designConverter,
-        DesignManager designManager, NpcCustomizeSet npcs, IDalamudPluginInterface pluginInterface, FestivalNotification festivalNotification,
-        FestivalNotification notification)
+        DesignManager designManager, NpcCustomizeSet npcs, IDalamudPluginInterface pluginInterface,
+        FestivalNotification notification, DayChangeTracker dayChangeTracker)
     {
-        _codes           = codes;
-        _customizations  = customizations;
-        _items           = items;
-        _config          = config;
-        _stateManager    = stateManager;
-        _objects         = objects;
-        _designConverter = designConverter;
-        _designManager   = designManager;
-        _npcs            = npcs;
-        _pluginInterface = pluginInterface;
-        _notification    = notification;
-        _rng             = new Random();
-        _stains          = _items.Stains.Keys.Prepend((StainId)0).ToArray();
+        _codes            = codes;
+        _customizations   = customizations;
+        _items            = items;
+        _config           = config;
+        _stateManager     = stateManager;
+        _objects          = objects;
+        _designConverter  = designConverter;
+        _designManager    = designManager;
+        _npcs             = npcs;
+        _pluginInterface  = pluginInterface;
+        _notification     = notification;
+        _dayChangeTracker = dayChangeTracker;
+        _rng              = new Random();
+        _stains           = [0, .. _items.Stains.Keys];
         ResetFestival();
-        DayChangeTracker.DayChanged += OnDayChange;
+        _dayChangeTracker.DayChanged += OnDayChange;
     }
 
     public void Dispose()
-        => DayChangeTracker.DayChanged -= OnDayChange;
+        => _dayChangeTracker.DayChanged -= OnDayChange;
 
     private bool IsInFestival
         => _pluginInterface.AllowSeasonalEvents
