@@ -6,7 +6,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Designs;
 
-public class DesignConditionsLoader(JobService jobs) : IService
+public class DesignConditionsLoader(JobService jobs) : IScopedService
 {
     public DesignConditions AlwaysTrue
         => new(jobs.JobGroups[1]);

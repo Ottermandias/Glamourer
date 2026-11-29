@@ -7,7 +7,7 @@ using Luna;
 
 namespace Glamourer.Designs;
 
-public sealed class DesignFileSystem : BaseFileSystem, IDisposable, IRequiredService
+public sealed class DesignFileSystem : BaseFileSystem, IDisposable, IRequiredService, IScopedService
 {
     private readonly DesignFileSystemSaver _saver;
     private readonly DesignChanged         _designChanged;

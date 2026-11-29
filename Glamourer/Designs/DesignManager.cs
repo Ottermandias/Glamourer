@@ -16,7 +16,7 @@ using System.Text.Json;
 
 namespace Glamourer.Designs;
 
-public sealed class DesignManager : DesignEditor, IService
+public sealed class DesignManager : DesignEditor, IScopedService
 {
     public readonly  DesignStorage  Designs;
     private readonly HumanModelList _humans;

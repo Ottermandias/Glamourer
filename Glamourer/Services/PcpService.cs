@@ -11,7 +11,7 @@ using Penumbra.GameData.Interop;
 
 namespace Glamourer.Services;
 
-public class PcpService : IRequiredService, IDisposable
+public class PcpService : IRequiredService, IScopedService, IDisposable
 {
     private readonly Configuration      _config;
     private readonly PenumbraSubscriber _penumbra;

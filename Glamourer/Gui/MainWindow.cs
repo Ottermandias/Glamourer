@@ -1,6 +1,4 @@
-﻿using Dalamud.Interface.ImGuiNotification;
-using Dalamud.Interface.Windowing;
-using Dalamud.Plugin;
+﻿using Dalamud.Interface.Windowing;
 using Glamourer.Config;
 using Glamourer.Interop.Penumbra;
 using ImSharp;
@@ -16,13 +14,13 @@ public sealed class MainWindow : Window, IDisposable
     private readonly DesignQuickBar     _quickBar;
     private readonly MainTabBar         _mainTabBar;
     private readonly NavigationService  _navigation;
+    private readonly IPluginLoader      _loader;
     private          bool               _ignorePenumbra;
 
-    public MainWindow(IDalamudPluginInterface pi, Configuration config, PenumbraSubscriber penumbra,
-        MainTabBar mainTabBar, DesignQuickBar quickBar, NavigationService navigation)
+    public MainWindow(Configuration config, PenumbraSubscriber penumbra, MainTabBar mainTabBar, DesignQuickBar quickBar,
+        NavigationService navigation, IPluginLoader loader)
         : base("###GlamourerMainWindow")
     {
-        pi.UiBuilder.DisableGposeUiHide = true;
         SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(700,  675),
@@ -31,14 +29,22 @@ public sealed class MainWindow : Window, IDisposable
         _mainTabBar = mainTabBar;
         _quickBar   = quickBar;
         _navigation = navigation;
+        _loader     = loader;
         _config     = config;
         _penumbra   = penumbra;
         _mainTabBar = mainTabBar;
         IsOpen      = _config.OpenWindowAtStart;
 
-        _penumbra.Ui.DrawSettingsSection += _mainTabBar.Settings.DrawPenumbraIntegrationSettings;
-        _navigation.ToggleMainWindow     += SetOpen;
+        _loader.PluginInterface.UiBuilder.DisableGposeUiHide = true;
+
+        OnIncognitoChanged(_config.Ephemeral.IncognitoMode, false);
+        _config.Ephemeral.IncognitoChanged += OnIncognitoChanged;
+        _penumbra.Ui.DrawSettingsSection   += _mainTabBar.Settings.DrawPenumbraIntegrationSettings;
+        _navigation.ToggleMainWindow       += SetOpen;
     }
+
+    private void OnIncognitoChanged(bool newValue, bool _)
+        => WindowName = _loader.GetWindowLabel("GlamourerMainWindow", newValue ? "Incognito Mode" : null);
 
     public override void OnOpen()
         => _navigation.InvokeMainWindowOpened();
@@ -48,7 +54,6 @@ public sealed class MainWindow : Window, IDisposable
         Flags = _config.Ephemeral.LockMainWindow
             ? Flags | WindowFlags.NoMove | WindowFlags.NoResize
             : Flags & ~(WindowFlags.NoMove | WindowFlags.NoResize);
-        WindowName = GetLabel();
     }
 
     private void SetOpen(bool? value)
@@ -56,8 +61,9 @@ public sealed class MainWindow : Window, IDisposable
 
     public void Dispose()
     {
-        _penumbra.Ui.DrawSettingsSection -= _mainTabBar.Settings.DrawPenumbraIntegrationSettings;
-        _navigation.ToggleMainWindow     -= SetOpen;
+        _config.Ephemeral.IncognitoChanged -= OnIncognitoChanged;
+        _penumbra.Ui.DrawSettingsSection   -= _mainTabBar.Settings.DrawPenumbraIntegrationSettings;
+        _navigation.ToggleMainWindow       -= SetOpen;
     }
 
     public override void Draw()
@@ -85,54 +91,6 @@ public sealed class MainWindow : Window, IDisposable
                 _quickBar.DrawAtEnd(yPos, true);
         }
     }
-
-    /// <summary> The longest support button text. </summary>
-    public static ReadOnlySpan<byte> SupportInfoButtonText
-        => "Copy Support Info to Clipboard"u8;
-
-    /// <summary> Draw the support button group on the right-hand side of the window. </summary>
-    public static void DrawSupportButtons(Glamourer glamourer, Changelog changelog)
-    {
-        var width = new Vector2(Im.Font.CalculateSize(SupportInfoButtonText).X + Im.Style.FramePadding.X * 2, 0);
-        var xPos  = Im.Window.Width - width.X;
-        Im.Cursor.Position = new Vector2(xPos, 0);
-        SupportButton.Discord(Glamourer.Messager, width.X);
-
-        Im.Cursor.Position = new Vector2(xPos, Im.Style.FrameHeightWithSpacing);
-        DrawSupportButton(glamourer);
-
-        Im.Cursor.Position = new Vector2(xPos, 2 * Im.Style.FrameHeightWithSpacing);
-        SupportButton.ReniGuide(Glamourer.Messager, width.X);
-
-        Im.Cursor.Position = new Vector2(xPos, 3 * Im.Style.FrameHeightWithSpacing);
-        if (Im.Button("Show Changelogs"u8, new Vector2(width.X, 0)))
-            changelog.ForceOpen = true;
-
-        Im.Cursor.Position = new Vector2(xPos, 4 * Im.Style.FrameHeightWithSpacing);
-        SupportButton.KoFiPatreon(Glamourer.Messager, width);
-    }
-
-    /// <summary>
-    /// Draw a button that copies the support info to clipboards.
-    /// </summary>
-    private static void DrawSupportButton(Glamourer glamourer)
-    {
-        if (!Im.Button(SupportInfoButtonText))
-            return;
-
-        var text = glamourer.GatherSupportInformation();
-        Im.Clipboard.Set(text);
-        Glamourer.Messager.NotificationMessage("Copied Support Info to Clipboard.", NotificationType.Success, false);
-    }
-
-    private string GetLabel()
-        => (Glamourer.Version.Length is 0, _config.Ephemeral.IncognitoMode) switch
-        {
-            (true, true)   => "Glamourer (Incognito Mode)###GlamourerMainWindow",
-            (true, false)  => "Glamourer###GlamourerMainWindow",
-            (false, false) => $"Glamourer v{Glamourer.Version}###GlamourerMainWindow",
-            (false, true)  => $"Glamourer v{Glamourer.Version} (Incognito Mode)###GlamourerMainWindow",
-        };
 
     private void DrawProblemWindow(Utf8StringHandler<TextStringHandlerBuffer> text)
     {

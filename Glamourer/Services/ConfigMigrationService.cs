@@ -10,7 +10,7 @@ using Newtonsoft.Json.Linq;
 namespace Glamourer.Services;
 
 public sealed class ConfigMigrationService(SaveService saveService, FixedDesignMigrator fixedDesignMigrator, BackupService backupService)
-    : IRequiredService
+    : IRequiredService, IScopedService
 {
     private Configuration _config = null!;
     private JObject       _data   = null!;

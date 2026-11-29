@@ -8,7 +8,7 @@ using Notification = Luna.Notification;
 
 namespace Glamourer.Services;
 
-public sealed class CollectionOverrideService : IService, ISavable
+public sealed class CollectionOverrideService : IScopedService, ISavable
 {
     public const     int                Version = 2;
     private readonly SaveService        _saveService;

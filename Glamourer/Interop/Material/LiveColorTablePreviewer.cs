@@ -6,7 +6,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Interop.Material;
 
-public sealed unsafe class LiveColorTablePreviewer : IService, IDisposable
+public sealed unsafe class LiveColorTablePreviewer : IScopedService, IDisposable
 {
     private readonly global::Penumbra.GameData.Interop.ObjectManager _objects;
     private readonly IFramework                                      _framework;

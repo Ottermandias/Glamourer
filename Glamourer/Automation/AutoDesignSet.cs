@@ -1,6 +1,5 @@
 ﻿using System.Text.Json;
 using Luna;
-using Newtonsoft.Json.Linq;
 using Penumbra.GameData.Actors;
 
 namespace Glamourer.Automation;

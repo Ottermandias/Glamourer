@@ -12,7 +12,7 @@ using Cabinet = Lumina.Excel.Sheets.Cabinet;
 
 namespace Glamourer.Unlocks;
 
-public sealed class ItemUnlockManager : ISavable, IDisposable, IReadOnlyDictionary<ItemId, long>, IService
+public sealed class ItemUnlockManager : ISavable, IDisposable, IReadOnlyDictionary<ItemId, long>, IScopedService
 {
     private readonly SaveService          _saveService;
     private readonly ItemManager          _items;

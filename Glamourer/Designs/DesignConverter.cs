@@ -17,7 +17,7 @@ public sealed class DesignConverter(
     DesignManager designs,
     CustomizeService customizeService,
     HumanModelList humans,
-    DesignLinkLoader linkLoader) : IService
+    DesignLinkLoader linkLoader) : IScopedService
 {
     public const byte Version = 6;
 

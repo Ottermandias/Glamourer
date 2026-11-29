@@ -10,11 +10,11 @@ using ErrorEventArgs = Newtonsoft.Json.Serialization.ErrorEventArgs;
 
 namespace Glamourer.Config;
 
-public partial class EphemeralConfig : ISavable, IService
+public partial class EphemeralConfig : ISavable, IScopedService
 {
     public int Version { get; set; } = Configuration.CurrentVersion;
 
-    [ConfigProperty]
+    [ConfigProperty(EventName = "IncognitoChanged")]
     private bool _incognitoMode;
 
     [ConfigProperty]

@@ -12,7 +12,7 @@ using Luna;
 
 namespace Glamourer.Automation;
 
-public sealed class AutoDesignManager : ISavable, IReadOnlyList<AutoDesignSet>, IDisposable, IService
+public sealed class AutoDesignManager : ISavable, IReadOnlyList<AutoDesignSet>, IDisposable, IScopedService
 {
     public const int CurrentVersion = 1;
 

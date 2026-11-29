@@ -9,7 +9,7 @@ using Texture = FFXIVClientStructs.FFXIV.Client.Graphics.Kernel.Texture;
 
 namespace Glamourer.Interop.Material;
 
-public unsafe class DirectXService(IFramework framework) : IService
+public unsafe class DirectXService(IFramework framework) : IScopedService
 {
     private readonly Lock _lock = new();
     private readonly ConcurrentDictionary<nint, (DateTime Update, ColorTable.Table Table)> _textures = [];

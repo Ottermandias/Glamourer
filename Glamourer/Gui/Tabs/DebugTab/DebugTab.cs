@@ -22,11 +22,11 @@ public sealed class DebugTab(ServiceManager manager) : ITab<MainTabType>
 
     private readonly DebugTabHeader[] _headers =
     [
-        DebugTabHeader.CreateInterop(manager.Provider!),
-        DebugTabHeader.CreateGameData(manager.Provider!),
-        DebugTabHeader.CreateDesigns(manager.Provider!),
-        DebugTabHeader.CreateState(manager.Provider!),
-        DebugTabHeader.CreateUnlocks(manager.Provider!),
+        DebugTabHeader.CreateInterop(manager),
+        DebugTabHeader.CreateGameData(manager),
+        DebugTabHeader.CreateDesigns(manager),
+        DebugTabHeader.CreateState(manager),
+        DebugTabHeader.CreateUnlocks(manager),
     ];
 
     public void DrawContent()
