@@ -8,7 +8,7 @@ using Penumbra.GameData.Interop;
 
 namespace Glamourer.Interop;
 
-public sealed class VisorService : IDisposable, IRequiredService
+public sealed class VisorService : IDisposable, IRequiredService, IScopedService
 {
     private readonly PenumbraReloaded     _penumbra;
     private readonly IGameInteropProvider _interop;

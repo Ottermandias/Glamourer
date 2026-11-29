@@ -26,7 +26,7 @@ namespace Glamourer.State;
 /// it always updates the base state for existing states,
 /// and either discards the changes or updates the model state too.
 /// </summary>
-public sealed class StateListener : IDisposable, IRequiredService
+public sealed class StateListener : IDisposable, IRequiredService, IScopedService
 {
     private readonly Configuration             _config;
     private readonly ActorManager              _actors;

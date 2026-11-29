@@ -6,7 +6,7 @@ namespace Glamourer.Events;
 /// Triggered when Penumbra is reloaded.
 /// </summary>
 public sealed class PenumbraReloaded(LunaLogger log)
-    : EventBase<PenumbraReloaded.Priority>(nameof(PenumbraReloaded), log)
+    : ActionEvent<PenumbraReloaded.Priority>(nameof(PenumbraReloaded), log)
 {
     public enum Priority
     {

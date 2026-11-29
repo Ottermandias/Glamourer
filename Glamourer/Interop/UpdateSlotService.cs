@@ -11,7 +11,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Interop;
 
-public sealed unsafe class UpdateSlotService : IDisposable, IRequiredService
+public sealed unsafe class UpdateSlotService : IDisposable, IRequiredService, IScopedService
 {
     private readonly HookManager       _hooks;
     public readonly  EquipSlotUpdating EquipSlotUpdatingEvent;

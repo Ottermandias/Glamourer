@@ -15,7 +15,7 @@ public class DesignResolver(
     DesignManager manager,
     DesignFileSystem designFileSystem,
     RandomDesignGenerator randomDesign,
-    IChatGui chat) : IService
+    IChatGui chat) : IScopedService
 {
     private const string RandomString = "random";
 

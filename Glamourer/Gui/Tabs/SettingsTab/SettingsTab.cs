@@ -23,18 +23,18 @@ public sealed class SettingsTab(
     DesignFileSystemDrawer drawer,
     ContextMenuService contextMenuService,
     IUiBuilder uiBuilder,
-    GlamourerChangelog changelog,
     IKeyState keys,
     PaletteImport paletteImport,
     CollectionOverrideDrawer overrides,
     CodeDrawer codeDrawer,
-    Glamourer glamourer,
     AutoDesignApplier autoDesignApplier,
     AutoRedrawChanged autoRedraw,
     PredefinedTagManager predefinedTags,
     PcpService pcpService,
     IgnoredMods ignoredMods,
-    DesignColorUi designColors)
+    DesignColorUi designColors,
+    GlamourerSupportInfo supportInfo,
+    GlamourerChangelog changelog)
     : ITab<MainTabType>
 {
     private readonly VirtualKey[] _validKeys = keys.GetValidVirtualKeys().Prepend(VirtualKey.NO_KEY).ToArray();
@@ -72,7 +72,29 @@ public sealed class SettingsTab(
             codeDrawer.Draw();
         }
 
-        MainWindow.DrawSupportButtons(glamourer, changelog.Changelog);
+        DrawSupportButtons();
+    }
+
+    /// <summary> Draw the support button group on the right-hand side of the window. </summary>
+    public void DrawSupportButtons()
+    {
+        var width = new Vector2(Im.Font.CalculateSize(SupportInfoProvider.SupportInfoButtonText).X + Im.Style.FramePadding.X * 2, 0);
+        var xPos  = Im.Window.Width - width.X;
+        Im.Cursor.Position = new Vector2(xPos, 0);
+        SupportButton.Discord(Glamourer.Messager, width.X);
+
+        Im.Cursor.Position = new Vector2(xPos, Im.Style.FrameHeightWithSpacing);
+        supportInfo.DrawSupportButton();
+
+        Im.Cursor.Position = new Vector2(xPos, 2 * Im.Style.FrameHeightWithSpacing);
+        SupportButton.ReniGuide(Glamourer.Messager, width.X);
+
+        Im.Cursor.Position = new Vector2(xPos, 3 * Im.Style.FrameHeightWithSpacing);
+        if (Im.Button("Show Changelogs"u8, width with { Y = 0 }))
+            changelog.Changelog.ForceOpen = true;
+
+        Im.Cursor.Position = new Vector2(xPos, 4 * Im.Style.FrameHeightWithSpacing);
+        SupportButton.KoFiPatreon(Glamourer.Messager, width);
     }
 
     public void DrawPenumbraIntegrationSettings()

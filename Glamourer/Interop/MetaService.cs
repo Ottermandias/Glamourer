@@ -7,7 +7,7 @@ using Penumbra.GameData.Interop;
 
 namespace Glamourer.Interop;
 
-public sealed unsafe class MetaService : IDisposable, IRequiredService
+public sealed unsafe class MetaService : IDisposable, IRequiredService, IScopedService
 {
     private readonly HeadGearVisibilityChanged _headGearEvent;
     private readonly WeaponVisibilityChanged   _weaponEvent;

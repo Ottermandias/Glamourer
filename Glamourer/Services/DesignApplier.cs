@@ -21,7 +21,7 @@ public enum DeniedApplicationReason
 }
 
 public sealed class DesignApplier(StateManager stateManager, ActorObjectManager objects, DesignConverter converter, HumanModelList humans)
-    : IService
+    : IScopedService
 {
     public DeniedApplicationReason CanApplyToPlayer()
     {

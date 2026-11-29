@@ -14,7 +14,7 @@ using MouseButton = Penumbra.Api.Enums.MouseButton;
 
 namespace Glamourer.Gui;
 
-public sealed class PenumbraChangedItemTooltip : IDisposable, IRequiredService
+public sealed class PenumbraChangedItemTooltip : IDisposable, IRequiredService, IScopedService
 {
     private readonly PenumbraUiService  _penumbra;
     private readonly StateManager       _stateManager;

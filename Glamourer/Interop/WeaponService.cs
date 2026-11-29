@@ -9,7 +9,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Interop;
 
-public sealed unsafe class WeaponService : IDisposable, IRequiredService
+public sealed unsafe class WeaponService : IDisposable, IRequiredService, IScopedService
 {
     private readonly WeaponLoading     _event;
     private readonly ThreadLocal<bool> _inUpdate = new(() => false);

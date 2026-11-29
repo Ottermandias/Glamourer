@@ -11,7 +11,7 @@ using Race = Penumbra.GameData.Enums.Race;
 
 namespace Glamourer.Services;
 
-public sealed class ItemManager : IService
+public sealed class ItemManager : IScopedService
 {
     public const string Nothing              = EquipItem.Nothing;
     public const string SmallClothesNpc      = "Smallclothes (NPC)";

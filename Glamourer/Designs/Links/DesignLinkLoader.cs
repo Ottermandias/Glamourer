@@ -4,7 +4,7 @@ using Notification = Luna.Notification;
 namespace Glamourer.Designs.Links;
 
 public sealed class DesignLinkLoader(DesignStorage designStorage, MessageService messager, DesignConditionsLoader conditionsLoader)
-    : DelayedReferenceLoader<Design, Design, LinkData>(messager), IService
+    : DelayedReferenceLoader<Design, Design, LinkData>(messager), IScopedService
 {
     protected override bool TryGetObject(in LinkData data, [NotNullWhen(true)] out Design? obj)
     {

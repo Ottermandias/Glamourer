@@ -8,7 +8,7 @@ using Luna;
 
 namespace Glamourer.Gui.Customization;
 
-public class CustomizeParameterDrawer(Configuration config, PaletteImport import) : IService
+public sealed class CustomizeParameterDrawer(Configuration config, PaletteImport import) : IUiService
 {
     private readonly Dictionary<Design, CustomizeParameterData> _lastData    = [];
     private          StringU8                                   _paletteName = StringU8.Empty;

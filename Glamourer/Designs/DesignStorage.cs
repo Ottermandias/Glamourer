@@ -2,7 +2,7 @@
 
 namespace Glamourer.Designs;
 
-public class DesignStorage : List<Design>, IService
+public class DesignStorage : List<Design>, IScopedService
 {
     public bool TryGetValue(Guid identifier, [NotNullWhen(true)] out Design? design)
     {

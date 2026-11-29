@@ -8,7 +8,7 @@ using Newtonsoft.Json.Linq;
 
 namespace Glamourer.Designs;
 
-public sealed class DesignColors : ISavable, IReadOnlyDictionary<string, Rgba32>, IService
+public sealed class DesignColors : ISavable, IReadOnlyDictionary<string, Rgba32>, IScopedService
 {
     public const           string   AutomaticName       = "Automatic";
     public static readonly StringU8 AutomaticNameU8     = new("Automatic"u8);

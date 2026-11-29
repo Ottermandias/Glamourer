@@ -9,7 +9,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Designs.Special;
 
-public class QuickSelectedDesign(QuickDesignCombo combo) : IDesignStandIn, IService
+public class QuickSelectedDesign(QuickDesignCombo combo) : IDesignStandIn, IScopedService
 {
     public const string SerializedName = "//QuickSelection";
     public const string ResolvedName   = "Quick Design Bar Selection";

@@ -14,7 +14,7 @@ public class ModSettingApplier(
     Configuration config,
     ActorObjectManager objects,
     CollectionOverrideService overrides)
-    : IService
+    : IScopedService
 {
     private readonly HashSet<Guid> _collectionTracker = [];
 

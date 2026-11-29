@@ -6,7 +6,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.State;
 
-public sealed class JobChangeState : IService
+public sealed class JobChangeState : IScopedService
 {
     private readonly WeaponList _weaponList = new();
 

@@ -1,5 +1,6 @@
 ﻿using FFXIVClientStructs.FFXIV.Client.Game;
 using Glamourer.Designs;
+using Glamourer.GameData;
 using Glamourer.Services;
 using Glamourer.State;
 using ImSharp;

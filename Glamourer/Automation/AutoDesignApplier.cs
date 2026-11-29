@@ -16,7 +16,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Automation;
 
-public sealed class AutoDesignApplier : IDisposable, IRequiredService
+public sealed class AutoDesignApplier : IDisposable, IRequiredService, IScopedService
 {
     private readonly Configuration      _config;
     private readonly AutoDesignManager  _manager;

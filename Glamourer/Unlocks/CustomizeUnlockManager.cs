@@ -14,7 +14,7 @@ using StringU8 = ImSharp.StringU8;
 
 namespace Glamourer.Unlocks;
 
-public sealed class CustomizeUnlockManager : IDisposable, ISavable, IRequiredService
+public sealed class CustomizeUnlockManager : IDisposable, ISavable, IRequiredService, IScopedService
 {
     private readonly HookManager            _hooks;
     private readonly SaveService            _saveService;

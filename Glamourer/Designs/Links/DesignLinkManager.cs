@@ -5,7 +5,7 @@ using Luna;
 
 namespace Glamourer.Designs.Links;
 
-public sealed class DesignLinkManager : IService, IDisposable
+public sealed class DesignLinkManager : IScopedService, IDisposable
 {
     private readonly DesignStorage          _storage;
     private readonly DesignChanged          _event;

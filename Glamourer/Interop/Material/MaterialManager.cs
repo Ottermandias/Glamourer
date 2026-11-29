@@ -12,7 +12,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Interop.Material;
 
-public sealed unsafe class MaterialManager : IRequiredService, IDisposable
+public sealed unsafe class MaterialManager : IRequiredService, IScopedService, IDisposable
 {
     private readonly PrepareColorSet    _event;
     private readonly StateManager       _stateManager;

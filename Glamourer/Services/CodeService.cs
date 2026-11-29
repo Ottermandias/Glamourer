@@ -5,7 +5,7 @@ using Penumbra.GameData.Enums;
 
 namespace Glamourer.Services;
 
-public sealed class CodeService : IService
+public sealed class CodeService : IScopedService
 {
     private readonly Configuration _config;
     private readonly SHA256        _hasher = SHA256.Create();
