@@ -1,6 +1,6 @@
-﻿using System.Text.Json;
-using Dalamud.Interface.ImGuiNotification;
+﻿using Dalamud.Interface.ImGuiNotification;
 using Dalamud.Utility;
+using Glamourer.Api.Enums;
 using Glamourer.Config;
 using Glamourer.Designs.History;
 using Glamourer.Designs.Links;
@@ -11,6 +11,7 @@ using Glamourer.Services;
 using Luna;
 using Penumbra.GameData.DataContainers;
 using Penumbra.GameData.Enums;
+using System.Text.Json;
 
 
 namespace Glamourer.Designs;
@@ -516,7 +517,8 @@ public sealed class DesignManager : DesignEditor, IService
         var file = SaveService.FileNames.DesignFile(design);
         if (!File.Exists(file))
         {
-            Glamourer.Messager.NotificationMessage($"Reloading the design {design.DisplayName} failed: The design file does not exist anymore.", NotificationType.Warning, false);
+            Glamourer.Messager.NotificationMessage($"Reloading the design {design.DisplayName} failed: The design file does not exist anymore.",
+                NotificationType.Warning, false);
             return;
         }
 
@@ -529,12 +531,12 @@ public sealed class DesignManager : DesignEditor, IService
             if (!design.Tags.SequenceEqual(copy.Tags))
             {
                 design.Tags = [];
-                foreach(var tag in copy.Tags)
+                foreach (var tag in copy.Tags)
                     AddTag(design, tag);
             }
 
             design.AssociatedMods.Clear();
-            foreach(var (mod, settings) in copy.AssociatedMods)
+            foreach (var (mod, settings) in copy.AssociatedMods)
                 AddMod(design, mod, settings);
 
             SetWriteProtection(design, copy.WriteProtected());
@@ -544,9 +546,7 @@ public sealed class DesignManager : DesignEditor, IService
             ChangeResetTemporarySettings(design, copy.ResetTemporarySettings);
             ChangeRevertAdvancedDyes(design, copy.RevertAdvancedDyes);
             foreach (var customize in CustomizationExtensions.All)
-            {
                 ChangeApplyCustomize(design, customize, copy.DoApplyCustomize(customize));
-            }
             foreach (var item in EquipSlotExtensions.EquipmentSlots)
             {
                 ChangeApplyItem(design, item, copy.DoApplyEquip(item));
@@ -554,9 +554,7 @@ public sealed class DesignManager : DesignEditor, IService
             }
 
             foreach (var item in BonusExtensions.AllFlags)
-            {
                 ChangeApplyBonusItem(design, item, copy.DoApplyBonusItem(item));
-            }
 
             foreach (var item in EquipSlotExtensions.WeaponSlots)
             {
@@ -565,24 +563,19 @@ public sealed class DesignManager : DesignEditor, IService
             }
 
             foreach (var crest in CrestExtensions.AllRelevantSet)
-            {
                 ChangeApplyCrest(design, crest, copy.DoApplyCrest(crest));
-            }
 
-            foreach(var meta in MetaExtensions.AllRelevant)
+            foreach (var meta in MetaExtensions.AllRelevant)
                 ChangeApplyMeta(design, meta, copy.DoApplyMeta(meta));
 
-            foreach(var parameter in CustomizeParameterExtensions.AllFlags)
+            foreach (var parameter in CustomizeParameterExtensions.AllFlags)
                 ChangeApplyParameter(design, parameter, copy.DoApplyParameter(parameter));
-
-
-
         }
         catch (Exception ex)
         {
-            Glamourer.Messager.NotificationMessage(ex, $"Reloading the design {design.DisplayName} failed: The design file could not be parsed", NotificationType.Warning, false);
+            Glamourer.Messager.NotificationMessage(ex, $"Reloading the design {design.DisplayName} failed: The design file could not be parsed",
+                NotificationType.Warning, false);
         }
-
     }
 
     private Design LoadDesign(DesignLinkLoader linkLoader, string filename)
@@ -609,6 +602,187 @@ public sealed class DesignManager : DesignEditor, IService
         foreach (var (key, value) in other.Materials)
             designMaterials.AddOrUpdateValue(key, value);
     }
+
+    #region Update
+
+    public void ApplyDesignUpdate(DesignLinkManager links, Design design, DesignBase source, DesignUpdateFlag flags)
+    {
+        // Handle materials via DesignEditor methods so SkipMaterials is respected and all material events fire.
+        var sourceMaterials = source.Materials.ToArray();
+        source.GetMaterialDataRef().Clear();
+
+        var restrictions = ApplicationCollection.FromUpdateFlags(flags);
+        // Update the design values.
+        // ApplicationCollection always keeps BodyType enabled, so align it when SkipCustomize is set to avoid mutating BodyType.
+        if (flags.HasFlag(DesignUpdateFlag.SkipCustomize))
+            source.GetDesignDataRef().Customize.Set(CustomizeIndex.BodyType, design.DesignData.Customize[CustomizeIndex.BodyType]);
+        using (source.TemporarilyRestrictApplication(restrictions))
+        {
+            ApplyDesign(design, source);
+        }
+
+        UpdateApplicationRules(design, source, flags);
+        UpdateMaterials(design, sourceMaterials, flags);
+
+        if (source is not Design sourceDesign)
+            return;
+
+        UpdateMods(design, sourceDesign, flags);
+        UpdateLinks(links, design, sourceDesign, flags);
+        UpdateMetadata(design, sourceDesign, flags);
+        UpdateSettings(design, sourceDesign, flags);
+    }
+
+    private void UpdateApplicationRules(Design design, DesignBase source, DesignUpdateFlag flags)
+    {
+        if (flags.HasFlag(DesignUpdateFlag.SkipApplicationRules))
+            return;
+
+        if (!flags.HasFlag(DesignUpdateFlag.SkipEquipment))
+            foreach (var slot in EquipSlotExtensions.FullSlots)
+                ChangeApplyItem(design, slot, source.DoApplyEquip(slot));
+
+        if (!flags.HasFlag(DesignUpdateFlag.SkipStains))
+            foreach (var slot in EquipSlotExtensions.FullSlots)
+                ChangeApplyStains(design, slot, source.DoApplyStain(slot));
+
+        if (!flags.HasFlag(DesignUpdateFlag.SkipBonusItems))
+            foreach (var slot in BonusExtensions.AllFlags)
+                ChangeApplyBonusItem(design, slot, source.DoApplyBonusItem(slot));
+
+        if (!flags.HasFlag(DesignUpdateFlag.SkipCrests))
+            foreach (var slot in CrestExtensions.AllRelevantSet)
+                ChangeApplyCrest(design, slot, source.DoApplyCrest(slot));
+
+        if (!flags.HasFlag(DesignUpdateFlag.SkipMeta))
+            foreach (var meta in MetaExtensions.AllRelevant)
+                ChangeApplyMeta(design, meta, source.DoApplyMeta(meta));
+
+        if (!flags.HasFlag(DesignUpdateFlag.SkipCustomize))
+            foreach (var idx in CustomizationExtensions.All)
+                ChangeApplyCustomize(design, idx, source.DoApplyCustomize(idx));
+
+        if (!flags.HasFlag(DesignUpdateFlag.SkipParameters))
+            foreach (var param in CustomizeParameterExtensions.AllFlags)
+                ChangeApplyParameter(design, param, source.DoApplyParameter(param));
+    }
+
+    private void UpdateMaterials(Design design, (uint Key, MaterialValueDesign Value)[] sourceMaterials, DesignUpdateFlag flags)
+    {
+        if (flags.HasFlag(DesignUpdateFlag.SkipMaterials))
+            return;
+
+        var updateRules = !flags.HasFlag(DesignUpdateFlag.SkipApplicationRules);
+        var sourceKeys  = new HashSet<uint>(sourceMaterials.Length);
+        foreach (var (key, value) in sourceMaterials)
+        {
+            if (updateRules || value.Enabled)
+                sourceKeys.Add(key);
+        }
+
+        foreach (var (key, _) in design.Materials.ToArray())
+        {
+            if (!sourceKeys.Contains(key))
+                ChangeMaterialValue(design, MaterialValueIndex.FromKey(key), null);
+        }
+
+        foreach (var (key, value) in sourceMaterials)
+        {
+            if (!updateRules && !value.Enabled)
+                continue;
+
+            var idx = MaterialValueIndex.FromKey(key);
+            ChangeMaterialValue(design, idx, value.Value, value.Mode);
+            if (!design.GetMaterialDataRef().TryGetValue(idx, out var current))
+                continue;
+
+            if (current.Revert != value.Revert)
+                ChangeMaterialRevert(design, idx, value.Revert);
+            if (updateRules && current.Enabled != value.Enabled)
+                ChangeApplyMaterialValue(design, idx, value.Enabled);
+        }
+    }
+
+    private void UpdateMods(Design design, Design sourceDesign, DesignUpdateFlag flags)
+    {
+        if (flags.HasFlag(DesignUpdateFlag.SkipMods))
+            return;
+
+        foreach (var mod in design.AssociatedMods.Keys.ToArray())
+        {
+            if (!sourceDesign.AssociatedMods.ContainsKey(mod))
+                RemoveMod(design, mod);
+        }
+
+        foreach (var (mod, settings) in sourceDesign.AssociatedMods)
+            UpdateMod(design, mod, settings);
+    }
+
+    private void UpdateLinks(DesignLinkManager links, Design design, Design sourceDesign, DesignUpdateFlag flags)
+    {
+        if (flags.HasFlag(DesignUpdateFlag.SkipLinks))
+            return;
+
+        for (var i = design.Links.Before.Count - 1; i >= 0; --i)
+            links.RemoveDesignLink(design, i, LinkOrder.Before);
+        for (var i = design.Links.After.Count - 1; i >= 0; --i)
+            links.RemoveDesignLink(design, i, LinkOrder.After);
+
+        AddLinks(links, design, sourceDesign.Links.Before, LinkOrder.Before);
+        AddLinks(links, design, sourceDesign.Links.After,  LinkOrder.After);
+    }
+
+    private void AddLinks(DesignLinkManager links, Design design, IReadOnlyList<DesignLink> sourceLinks, LinkOrder order)
+    {
+        var targetList = order is LinkOrder.Before ? design.Links.Before : design.Links.After;
+        foreach (var link in sourceLinks)
+        {
+            var countBefore = targetList.Count;
+            links.AddDesignLink(design, link.Link, order);
+            if (targetList.Count > countBefore)
+            {
+                var idx = targetList.Count - 1;
+                links.ChangeApplicationType(design, idx, order, link.Type);
+                links.ChangeConditions(design, idx, order, link.Conditions);
+            }
+        }
+    }
+
+    private void UpdateMetadata(Design design, Design sourceDesign, DesignUpdateFlag flags)
+    {
+        if (flags.HasFlag(DesignUpdateFlag.SkipMetadata))
+            return;
+
+        if (!string.IsNullOrEmpty(sourceDesign.Name))
+            Rename(design, sourceDesign.Name);
+
+        ChangeDescription(design, sourceDesign.Description);
+        ChangeColor(design, sourceDesign.Color);
+        SetQuickDesign(design, sourceDesign.QuickDesign);
+
+        var sourceTags = new HashSet<string>(sourceDesign.Tags, StringComparer.Ordinal);
+        for (var i = design.Tags.Length - 1; i >= 0; --i)
+        {
+            if (!sourceTags.Contains(design.Tags[i]))
+                RemoveTag(design, i);
+        }
+
+        foreach (var tag in sourceDesign.Tags)
+            AddTag(design, tag);
+    }
+
+    private void UpdateSettings(Design design, Design sourceDesign, DesignUpdateFlag flags)
+    {
+        if (flags.HasFlag(DesignUpdateFlag.SkipSettings))
+            return;
+
+        ChangeForcedRedraw(design, sourceDesign.ForcedRedraw);
+        ChangeResetAdvancedDyes(design, sourceDesign.ResetAdvancedDyes);
+        ChangeRevertAdvancedDyes(design, sourceDesign.RevertAdvancedDyes);
+        ChangeResetTemporarySettings(design, sourceDesign.ResetTemporarySettings);
+    }
+
+    #endregion
 
     private void MigrateOldDesigns()
     {
