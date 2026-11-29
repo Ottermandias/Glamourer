@@ -32,6 +32,8 @@ public sealed class Glamourer : IPluginDefinition<Glamourer>, IAsyncDisposable
             .AddDalamudServices(pi)
             .AddExistingService(log)
             .AddSingleton<ActorObjectManager>()
+            .AddSingleton<MessageService>()
+            .AddExistingService(TimeProvider.System)
             .AddSingleton(_ => new CutsceneResolver(PenumbraSubscriber.ResolveCutscene));
         services.AddIServices(typeof(EquipItem).Assembly);
         services.AddIServices(typeof(Glamourer).Assembly);

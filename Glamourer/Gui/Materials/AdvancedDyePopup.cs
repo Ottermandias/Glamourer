@@ -21,7 +21,7 @@ public sealed unsafe class AdvancedDyePopup(
     StateManager stateManager,
     LiveColorTablePreviewer preview,
     DirectXService directX,
-    TextureArraySlicePickers textureArraySlicePickers) : IService
+    TextureArraySlicePickers textureArraySlicePickers) : IUiService
 {
     public static readonly AwesomeIcon Palette = FontAwesomeIcon.Palette;
 

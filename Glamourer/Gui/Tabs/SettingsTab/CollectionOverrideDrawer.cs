@@ -16,7 +16,7 @@ public class CollectionOverrideDrawer(
     ActorObjectManager objects,
     ActorManager actors,
     PenumbraSubscriber penumbra,
-    CollectionCombo combo) : IService
+    CollectionCombo combo) : IScopedService
 {
     private string            _newIdentifier = string.Empty;
     private ActorIdentifier[] _identifiers   = [];

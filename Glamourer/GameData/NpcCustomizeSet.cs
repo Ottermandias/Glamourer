@@ -11,7 +11,7 @@ using Penumbra.GameData.Structs;
 namespace Glamourer.GameData;
 
 /// <summary> Contains a set of all human NPC appearances with their names. </summary>
-public class NpcCustomizeSet : IAsyncDataContainer, IReadOnlyList<NpcData>, IScopedService
+public class NpcCustomizeSet : IAsyncDataContainer, IReadOnlyList<NpcData>
 {
     /// <inheritdoc/>
     public string Name

@@ -17,7 +17,7 @@ public class InternalStateEditor(
     HumanModelList humans,
     ItemManager items,
     GPoseService gPose,
-    ICondition condition) : IService
+    ICondition condition) : IScopedService
 {
     /// <summary> Change the model id. If the actor is changed from a human to another human, customize and equipData are unused. </summary>
     /// <remarks> We currently only allow changing things to humans, not humans to monsters. </remarks>

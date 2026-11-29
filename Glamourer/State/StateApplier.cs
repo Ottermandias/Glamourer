@@ -27,7 +27,7 @@ public class StateApplier(
     MetaService metaService,
     ActorObjectManager objects,
     CrestService crests,
-    DirectXService directX) : IRequiredService
+    DirectXService directX) : IRequiredService, IScopedService
 {
     /// <summary> Simply force a redraw regardless of conditions. </summary>
     public void ForceRedraw(ActorData data)

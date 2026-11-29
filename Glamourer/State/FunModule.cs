@@ -15,7 +15,7 @@ using Luna;
 
 namespace Glamourer.State;
 
-public sealed unsafe class FunModule : IDisposable, IRequiredService
+public sealed unsafe class FunModule : IDisposable, IRequiredService, IScopedService
 {
     public enum FestivalType
     {

@@ -35,7 +35,7 @@ public sealed class StateManager(
     ModSettingApplier modApplier,
     GPoseService gPose)
     : StateEditor(editor, applier, changeEvent, finalizeEvent, jobChange, config, items, merger, modApplier, gPose),
-        IReadOnlyDictionary<ActorIdentifier, ActorState>, IService
+        IReadOnlyDictionary<ActorIdentifier, ActorState>, IScopedService
 {
     private readonly Dictionary<ActorIdentifier, ActorState> _states = [];
 

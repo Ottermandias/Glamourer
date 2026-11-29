@@ -7,7 +7,7 @@ using Race = Penumbra.GameData.Enums.Race;
 namespace Glamourer.GameData;
 
 /// <summary> Generate everything about customization per tribe and gender. </summary>
-public class CustomizeManager : IAsyncDataContainer, IScopedService
+public class CustomizeManager : IAsyncDataContainer
 {
     /// <summary> All races except for Unknown </summary>
     public static readonly IReadOnlyList<Race> Races = ((Race[])Enum.GetValues(typeof(Race))).Skip(1).ToArray();
