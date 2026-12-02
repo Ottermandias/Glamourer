@@ -6,7 +6,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Services;
 
-public unsafe class HeightService(HookManager hooks) : IService
+public unsafe class HeightService(HookManager hooks) : IScopedService
 {
     private readonly delegate* unmanaged[Stdcall]<CharacterUtility*, byte, byte, byte, byte, float> _calculateHeight =
         (delegate* unmanaged[Stdcall] <CharacterUtility*, byte, byte, byte, byte, float>)hooks.SigScanner.ScanText(Sigs.CalculateHeight);

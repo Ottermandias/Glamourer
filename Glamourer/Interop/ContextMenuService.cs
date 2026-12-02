@@ -12,7 +12,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Interop;
 
-public sealed class ContextMenuService : IDisposable, IRequiredService
+public sealed class ContextMenuService : IDisposable, IRequiredService, IScopedService
 {
     public const int ChatLogContextItemId = 0x958;
 

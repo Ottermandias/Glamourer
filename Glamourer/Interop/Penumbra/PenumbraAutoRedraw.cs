@@ -10,7 +10,7 @@ using Penumbra.GameData.Interop;
 
 namespace Glamourer.Interop.Penumbra;
 
-public class PenumbraAutoRedrawSkip : IService
+public class PenumbraAutoRedrawSkip : IScopedService
 {
     private bool _skipAutoUpdates;
 
@@ -21,7 +21,7 @@ public class PenumbraAutoRedrawSkip : IService
         => _skipAutoUpdates;
 }
 
-public sealed class PenumbraAutoRedraw : IDisposable, IRequiredService
+public sealed class PenumbraAutoRedraw : IDisposable, IRequiredService, IScopedService
 {
     private const    int                    WaitFrames = 5;
     private readonly Configuration          _config;

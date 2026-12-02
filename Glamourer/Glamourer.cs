@@ -1,156 +1,148 @@
 ﻿using Dalamud.Plugin;
 using Glamourer.Api;
+using Glamourer.Api.Api;
 using Glamourer.Automation;
 using Glamourer.Config;
 using Glamourer.Designs;
+using Glamourer.GameData;
 using Glamourer.Gui;
 using Glamourer.Interop;
+using Glamourer.Interop.Penumbra;
 using Glamourer.Services;
 using Glamourer.State;
-using ImSharp;
+using Glamourer.Unlocks;
 using Luna;
+using Microsoft.Extensions.DependencyInjection;
+using Penumbra.GameData.Actors;
 using Penumbra.GameData.Interop;
+using Penumbra.GameData.Structs;
 
 namespace Glamourer;
 
-public class Glamourer : IDalamudPlugin
+public sealed class Glamourer : IPluginDefinition<Glamourer>, IAsyncDisposable
 {
-    public string Name
-        => "Glamourer";
+    private readonly PluginLoader<Glamourer> _loader;
+    public static    MainLogger              Log      { get; private set; } = null!;
+    public static    MessageService          Messager { get; private set; } = null!;
+    public static    DynamisIpc              Dynamis  { get; private set; } = null!;
 
-    public static readonly string Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? string.Empty;
-
-    public static readonly string CommitHash =
-        Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "Unknown";
-
-
-    public static readonly MainLogger     Log = new("Glamourer");
-    public static          MessageService Messager { get; private set; } = null!;
-    public static          DynamisIpc     Dynamis  { get; private set; } = null!;
-
-    private readonly ServiceManager _services;
-
-    public Glamourer(IDalamudPluginInterface pluginInterface)
+    public static ServiceManager CreateServiceManager(IDalamudPluginInterface pi, MainLogger log)
     {
-        try
-        {
-            _services = StaticServiceManager.CreateProvider(pluginInterface, Log, this);
-            Messager  = _services.GetService<MessageService>();
-            Dynamis   = _services.GetService<DynamisIpc>();
-            foreach (var _ in _services.GetServicesImplementing<IHookService>())
-                ;
-            _ = _services.GetService<ImSharpDalamudContext>();
-            _services.EnsureRequiredServices();
-
-            _services.GetService<VisorService>();
-            _services.GetService<WeaponService>();
-            _services.GetService<ScalingService>();
-            _services.GetService<StateListener>();         // Initialize State Listener.
-            _services.GetService<GlamourerWindowSystem>(); // initialize ui.
-            _services.GetService<CommandService>();        // initialize commands.
-            _services.GetService<IpcProviders>();          // initialize IPC.
-            Log.Information($"Glamourer v{Version} loaded successfully.");
-        }
-        catch
-        {
-            Dispose();
-            throw;
-        }
+        var services = new ServiceManager(log, log.PluginName)
+            .AddDalamudServices(pi)
+            .AddExistingService(log)
+            .AddSingleton<ActorObjectManager>()
+            .AddSingleton<MessageService>()
+            .AddExistingService(TimeProvider.System)
+            .AddSingleton(_ => new CutsceneResolver(PenumbraSubscriber.ResolveCutscene));
+        services.AddIServices(typeof(EquipItem).Assembly);
+        services.AddIServices(typeof(Glamourer).Assembly);
+        services.AddIServices(typeof(IService).Assembly);
+        services.AddScoped<IGlamourerApi>(p => p.GetRequiredService<GlamourerApi>());
+        return services;
     }
 
-    public string GatherSupportInformation()
+    public static Task PreInitializeAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
+        => Task.CompletedTask;
+
+    public static Task InitializeLoggingAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
     {
-        var sb     = new StringBuilder(10240);
-        var pi     = _services.GetService<IDalamudPluginInterface>();
-        var config = _services.GetService<Configuration>();
-        sb.AppendLine("**Settings**");
-        sb.Append($"> **`Plugin Version:       `** {Version}\n");
-        sb.Append($"> **`Commit Hash:          `** {CommitHash}\n");
-        sb.Append($"> **`Load Reason:          `** {pi.Reason} at {pi.LoadTimeUTC:g} ({pi.LoadTimeDelta:g})\n");
-        sb.Append($"> **`Enable Auto Designs:  `** {config.EnableAutoDesigns}\n");
-        sb.Append($"> **`Gear Protection:      `** {config.UseRestrictedGearProtection}\n");
-        sb.Append($"> **`Item Restriction:     `** {config.UnlockedItemMode}\n");
-        sb.Append($"> **`Keep Manual Changes:  `** {config.RespectManualOnAutomationUpdate}\n");
-        sb.Append($"> **`Auto-Reload Gear:     `** {config.AutoRedrawEquipOnChanges}\n");
-        sb.Append($"> **`Revert on Zone Change:`** {config.RevertManualChangesOnZoneChange}\n");
-        sb.Append($"> **`Festival Easter Eggs: `** {config.FestivalMode} ({config.LastFestivalPopup:d})\n");
-        sb.Append($"> **`Apply Entire Weapon:  `** {config.ChangeEntireItem}\n");
-        sb.Append($"> **`Apply Associated Mods:`** {config.AlwaysApplyAssociatedMods}\n");
-        sb.Append($"> **`Attach to PCP:        `** {config.AttachToPcp}\n");
-        sb.Append($"> **`Hidden Panels:        `** {config.HideDesignPanel}\n");
-        sb.Append($"> **`Show QDB:             `** {config.Ephemeral.ShowDesignQuickBar}\n");
-        sb.Append($"> **`QDB Hotkey:           `** {config.ToggleQuickDesignBar}\n");
-        sb.Append($"> **`Smaller Equip Display:`** {config.SmallEquip}\n");
-        sb.Append($"> **`Debug Mode:           `** {config.DebugMode}\n");
-        sb.Append($"> **`Cheat Codes:          `** {(ulong)_services.GetService<CodeService>().AllEnabled:X8}\n");
-        sb.AppendLine("**Plugins**");
-        GatherRelevantPlugins(sb);
-        var designManager = _services.GetService<DesignManager>();
-        var autoManager   = _services.GetService<AutoDesignManager>();
-        var stateManager  = _services.GetService<StateManager>();
-        var objectManager = _services.GetService<ActorObjectManager>();
-        var currentPlayer = objectManager.PlayerData.Identifier;
-        var states        = stateManager.Where(kvp => objectManager.ContainsKey(kvp.Key)).ToList();
-
-        sb.AppendLine("**Statistics**");
-        sb.Append($"> **`Current Player:         `** {(currentPlayer.IsValid ? currentPlayer.Incognito(null) : "None")}\n");
-        sb.Append($"> **`Saved Designs:          `** {designManager.Designs.Count}\n");
-        sb.Append($"> **`Automation Sets:        `** {autoManager.Count} ({autoManager.Count(set => set.Enabled)} Enabled)\n");
-        sb.Append(
-            $"> **`Actor States:           `** {stateManager.Count} ({states.Count} Visible, {stateManager.Values.Count(s => s.IsLocked)} Locked)\n");
-
-        var enabledAutomation = autoManager.Where(s => s.Enabled).ToList();
-        if (enabledAutomation.Count > 0)
-        {
-            sb.AppendLine("**Enabled Automation**");
-            foreach (var set in enabledAutomation)
-            {
-                sb.Append(
-                    $"> **`{set.Identifiers.First().Incognito(null) + ':',-24}`** {(set.Name.Length >= 2 ? $"{set.Name.AsSpan(0, 2)}..." : set.Name)} ({set.Designs.Count} {(set.Designs.Count == 1 ? "Design" : "Designs")})\n");
-            }
-        }
-
-        if (states.Count > 0)
-        {
-            sb.AppendLine("**State**");
-            foreach (var (ident, state) in states)
-            {
-                var sources = StateSource.Values.Select(s => (0, s)).ToArray();
-                foreach (var source in StateIndex.All.Select(s => state.Sources[s]))
-                    ++sources[(int)source].Item1;
-                foreach (var material in state.Materials.Values)
-                    ++sources[(int)material.Value.Source].Item1;
-                var sourcesString = string.Join(", ", sources.Where(s => s.Item1 > 0).Select(s => $"{s.s} {s.Item1}"));
-                sb.Append(
-                    $"> **`{ident.Incognito(null) + ':',-24}`** {(state.IsLocked ? "Locked, " : string.Empty)}Job {state.LastJob.Id}, Zone {state.LastTerritory}, Materials {state.Materials.Values.Count}, {sourcesString}\n");
-            }
-        }
-
-        return sb.ToString();
+        cancel.ThrowIfCancellationRequested();
+        Log      = loader.Log;
+        Messager = loader.Services.GetService<MessageService>();
+        Dynamis  = loader.Services.GetService<DynamisIpc>();
+        return Task.CompletedTask;
     }
 
-
-    private void GatherRelevantPlugins(StringBuilder sb)
+    public static Task<IIntermediaryPlugin<Glamourer>> LaunchIntermediaryAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
     {
-        ReadOnlySpan<string> relevantPlugins =
-        [
-            "Penumbra", "MareSynchronos", "CustomizePlus", "SimpleHeels", "VfxEditor", "heliosphere-plugin", "Ktisis", "Brio", "DynamicBridge",
-            "LoporritSync", "GagSpeak", "ProjectGagSpeak", "RoleplayingVoiceDalamud",
-        ];
-        var plugins = _services.GetService<IDalamudPluginInterface>().InstalledPlugins
-            .GroupBy(p => p.InternalName)
-            .ToDictionary(g => g.Key, g =>
-            {
-                var item = g.OrderByDescending(p => p.IsLoaded).ThenByDescending(p => p.Version).First();
-                return (item.IsLoaded, item.Version, item.Name);
-            });
-        foreach (var plugin in relevantPlugins)
-        {
-            if (plugins.TryGetValue(plugin, out var data))
-                sb.Append($"> **`{data.Name + ':',-22}`** {data.Version}{(data.IsLoaded ? string.Empty : " (Disabled)")}\n");
-        }
+        cancel.ThrowIfCancellationRequested();
+        return Task.FromResult<IIntermediaryPlugin<Glamourer>>(new NopIntermediary<Glamourer>(loader));
     }
 
-    public void Dispose()
-        => _services?.Dispose();
+    public static Task<Glamourer> LaunchPluginAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        return Task.FromResult(new Glamourer(loader));
+    }
+
+    public Task LoadGameDataAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        var customize = loader.Services.GetService<CustomizeManager>();
+        var npcs      = loader.Services.GetService<NpcCustomizeSet>();
+        return Task.WhenAll(customize.Awaiter, npcs.Awaiter);
+    }
+
+    public Task CreateBackupsAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        var backup = loader.Services.GetService<BackupService>();
+        return backup.Awaiter;
+    }
+
+    public Task LoadAndMigrateConfigurationAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        return Task.FromResult(loader.Services.GetService<Configuration>());
+    }
+
+    public Task LoadPluginObjectsAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        _ = loader.Services.GetService<DesignManager>();
+        cancel.ThrowIfCancellationRequested();
+        _ = loader.Services.GetService<AutoDesignManager>();
+        cancel.ThrowIfCancellationRequested();
+        _ = loader.Services.GetService<FavoriteManager>();
+        return Task.CompletedTask;
+    }
+
+    public async Task CreateGameInteropAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        foreach (var hook in loader.Services.GetServicesImplementing<IHookService>())
+        {
+            await hook.Awaiter.ConfigureAwait(false);
+            cancel.ThrowIfCancellationRequested();
+        }
+
+        loader.Services.GetService<VisorService>();
+        cancel.ThrowIfCancellationRequested();
+        loader.Services.GetService<WeaponService>();
+        cancel.ThrowIfCancellationRequested();
+        loader.Services.GetService<ScalingService>();
+        cancel.ThrowIfCancellationRequested();
+        loader.Services.GetService<StateListener>();
+        cancel.ThrowIfCancellationRequested();
+        loader.Services.EnsureRequiredServices(cancel);
+    }
+
+    public async Task CreateUiAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        _ = loader.Services.GetService<ImSharpDalamudContext>();
+        cancel.ThrowIfCancellationRequested();
+        await Task.WhenAll(loader.Services.GetServicesImplementing<IAwaitedService>().Select(s => s.Awaiter)).ConfigureAwait(false);
+        cancel.ThrowIfCancellationRequested();
+        _ = loader.Services.GetService<GlamourerWindowSystem>();
+    }
+
+    public Task CreateApiAsync(PluginLoader<Glamourer> loader, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        _ = loader.Services.GetService<CommandService>();
+        cancel.ThrowIfCancellationRequested();
+        _ = loader.Services.GetService<IpcProviders>();
+        return Task.CompletedTask;
+    }
+
+    public Glamourer(PluginLoader<Glamourer> loader)
+    {
+        _loader = loader;
+        _loader.Services.EnterScope();
+    }
+
+    public ValueTask DisposeAsync()
+        => _loader.Services.ExitScope();
 }

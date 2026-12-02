@@ -3,7 +3,7 @@ using Luna;
 
 namespace Glamourer.Designs.Special;
 
-public class RandomDesignGenerator(DesignStorage designs, Configuration config) : IService
+public class RandomDesignGenerator(DesignStorage designs, Configuration config) : IScopedService
 {
     private readonly Random                _rng        = new();
     private readonly WeakReference<Design> _lastDesign = new(null!, false);

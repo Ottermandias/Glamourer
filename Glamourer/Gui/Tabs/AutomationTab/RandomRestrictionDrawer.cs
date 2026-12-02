@@ -9,7 +9,7 @@ using Luna;
 
 namespace Glamourer.Gui.Tabs.AutomationTab;
 
-public sealed class RandomRestrictionDrawer : IService, IDisposable
+public sealed class RandomRestrictionDrawer : IUiService, IDisposable
 {
     private AutoDesignSet? _set;
     private int            _designIndex = -1;

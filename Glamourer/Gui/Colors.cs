@@ -1,4 +1,3 @@
-using Glamourer.Config;
 using ImSharp;
 using Luna;
 

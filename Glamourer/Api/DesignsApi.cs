@@ -2,6 +2,7 @@
 using Glamourer.Api.Api;
 using Glamourer.Api.Enums;
 using Glamourer.Designs;
+using Glamourer.Designs.Links;
 using Glamourer.State;
 using Luna;
 using Newtonsoft.Json.Linq;
@@ -11,6 +12,7 @@ namespace Glamourer.Api;
 public class DesignsApi(
     ApiHelpers helpers,
     DesignManager designs,
+    DesignLinkManager links,
     StateManager stateManager,
     DesignColors color,
     DesignConverter converter)
@@ -87,19 +89,8 @@ public class DesignsApi(
     {
         var args = ApiHelpers.Args("DesignData", designInput, "Name", name);
 
-        if (converter.FromBase64(designInput, true, true, out _) is not { } designBase)
-            try
-            {
-                var jObj = JsonElement.Parse(designInput);
-                designBase = converter.FromJsonElement(jObj, true, true);
-                if (designBase is null)
-                    return (ApiHelpers.Return(GlamourerApiEc.CouldNotParse, args), Guid.Empty);
-            }
-            catch (Exception ex)
-            {
-                Glamourer.Log.Error($"Failure parsing data for AddDesign due to\n{ex}");
-                return (ApiHelpers.Return(GlamourerApiEc.CouldNotParse, args), Guid.Empty);
-            }
+        if (ParseDesign(designInput, nameof(AddDesign)) is not { } designBase)
+            return (ApiHelpers.Return(GlamourerApiEc.CouldNotParse, args), Guid.Empty);
 
         try
         {
@@ -113,6 +104,53 @@ public class DesignsApi(
             Glamourer.Log.Error($"Unknown error creating design via IPC:\n{ex}");
             return (ApiHelpers.Return(GlamourerApiEc.UnknownError, args), Guid.Empty);
         }
+    }
+
+    public GlamourerApiEc UpdateDesign(Guid designId, string designInput, DesignUpdateFlag flags = DesignUpdateFlag.None)
+    {
+        var args = ApiHelpers.Args("DesignId", designId, "DesignData", designInput, "Flags", flags);
+        if (designs.Designs.ByIdentifier(designId) is not { } design)
+            return ApiHelpers.Return(GlamourerApiEc.DesignNotFound, args);
+
+        if (design.WriteProtected())
+            return ApiHelpers.Return(GlamourerApiEc.DesignWriteProtected, args);
+
+        if (flags is DesignUpdateFlag.All)
+            return ApiHelpers.Return(GlamourerApiEc.NothingDone, args);
+
+        if (ParseDesign(designInput, nameof(UpdateDesign)) is not { } designBase)
+            return ApiHelpers.Return(GlamourerApiEc.CouldNotParse, args);
+
+        try
+        {
+            designs.ApplyDesignUpdate(links, design, designBase, flags);
+            return ApiHelpers.Return(GlamourerApiEc.Success, args);
+        }
+        catch (Exception ex)
+        {
+            Glamourer.Log.Error($"Unknown error updating design via IPC:\n{ex}");
+            return ApiHelpers.Return(GlamourerApiEc.UnknownError, args);
+        }
+    }
+
+    private DesignBase? ParseDesign(string designInput, string caller)
+    {
+        if (string.IsNullOrWhiteSpace(designInput))
+            return null;
+
+        if (designInput.AsSpan().TrimStart().StartsWith('{'))
+            try
+            {
+                var jObj = JsonElement.Parse(designInput);
+                return converter.FromJsonElement(jObj, true, true);
+            }
+            catch (Exception ex)
+            {
+                Glamourer.Log.Error($"Failure parsing data for {caller} due to\n{ex}");
+                return null;
+            }
+
+        return converter.FromBase64(designInput, true, true, out _);
     }
 
     public GlamourerApiEc DeleteDesign(Guid designId)

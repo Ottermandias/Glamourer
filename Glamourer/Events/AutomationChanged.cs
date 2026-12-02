@@ -2,7 +2,6 @@
 using Glamourer.Designs;
 using Luna;
 using Penumbra.GameData.Actors;
-using Penumbra.GameData.Structs;
 
 namespace Glamourer.Events;
 

@@ -5,7 +5,7 @@ using Glamourer.State;
 using Luna;
 using Penumbra.GameData.DataContainers;
 using Penumbra.GameData.Enums;
-using Penumbra.GameData.Files.MaterialStructs;
+using Penumbra.GameData.Files.Materials;
 using Penumbra.GameData.Structs;
 using System.Text.Json;
 
@@ -17,7 +17,7 @@ public sealed class DesignConverter(
     DesignManager designs,
     CustomizeService customizeService,
     HumanModelList humans,
-    DesignLinkLoader linkLoader) : IService
+    DesignLinkLoader linkLoader) : IScopedService
 {
     public const byte Version = 6;
 

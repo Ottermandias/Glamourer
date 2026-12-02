@@ -6,7 +6,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Gui.Tabs.DesignTab;
 
-public class DesignConditionsDrawer(JobService jobs) : IService
+public class DesignConditionsDrawer(JobService jobs) : IUiService
 {
     private readonly JobGroupCombo _jobGroupCombo = new(jobs);
 

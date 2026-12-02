@@ -9,7 +9,7 @@ using Penumbra.String;
 
 namespace Glamourer.Automation;
 
-public sealed class FixedDesignMigrator(JobService jobs) : IRequiredService
+public sealed class FixedDesignMigrator(JobService jobs) : IRequiredService, IScopedService
 {
     private List<(string Name, List<(string, JobGroup, bool)> Data)>? _migratedData;
 

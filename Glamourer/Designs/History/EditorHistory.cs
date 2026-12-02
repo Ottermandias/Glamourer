@@ -4,7 +4,7 @@ using Luna;
 
 namespace Glamourer.Designs.History;
 
-public class EditorHistory : IDisposable, IService
+public class EditorHistory : IDisposable, IScopedService
 {
     public const int MaxUndo = 16;
 

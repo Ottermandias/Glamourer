@@ -10,7 +10,6 @@ using Glamourer.Interop.Material;
 using Glamourer.Interop.CustomizePlus;
 using Glamourer.Interop.Penumbra;
 using Glamourer.Interop.Structs;
-using Glamourer.Services;
 using ImSharp;
 using Luna;
 using Penumbra.GameData.Actors;
@@ -18,6 +17,7 @@ using Penumbra.GameData.DataContainers;
 using Penumbra.GameData.Enums;
 using Penumbra.GameData.Structs;
 using Penumbra.GameData.Interop;
+using Glamourer.Services;
 
 namespace Glamourer.State;
 
@@ -37,7 +37,7 @@ public sealed class StateManager(
     CustomizePlusIpc customizePlus,
     GPoseService gPose)
     : StateEditor(editor, applier, changeEvent, finalizeEvent, jobChange, config, items, merger, modApplier, customizePlus, gPose),
-        IReadOnlyDictionary<ActorIdentifier, ActorState>, IService
+        IReadOnlyDictionary<ActorIdentifier, ActorState>, IScopedService
 {
     private readonly Dictionary<ActorIdentifier, ActorState> _states = [];
 

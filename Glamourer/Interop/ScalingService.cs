@@ -12,7 +12,7 @@ using CustomizeIndex = Dalamud.Game.ClientState.Objects.Enums.CustomizeIndex;
 
 namespace Glamourer.Interop;
 
-public sealed unsafe class ScalingService : IDisposable, IRequiredService
+public sealed unsafe class ScalingService : IDisposable, IRequiredService, IScopedService
 {
     private readonly HookManager  _hooks;
     private readonly ActorManager _actors;

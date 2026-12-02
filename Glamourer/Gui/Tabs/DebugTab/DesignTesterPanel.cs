@@ -1,4 +1,5 @@
 ﻿using Glamourer.Designs;
+using Glamourer.GameData;
 using Glamourer.Services;
 using ImSharp;
 using Penumbra.GameData.DataContainers;

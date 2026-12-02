@@ -12,7 +12,7 @@ using ErrorEventArgs = Newtonsoft.Json.Serialization.ErrorEventArgs;
 
 namespace Glamourer.Config;
 
-public sealed partial class Configuration : IPluginConfiguration, ISavable, IService
+public sealed partial class Configuration : IPluginConfiguration, ISavable, IScopedService
 {
     public const int CurrentVersion = 14;
 

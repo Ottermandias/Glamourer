@@ -8,7 +8,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Interop;
 
-public sealed class JobService : IDisposable, IRequiredService
+public sealed class JobService : IDisposable, IRequiredService, IScopedService
 {
     private readonly HookManager _hooks;
     private readonly nint        _characterDataOffset;

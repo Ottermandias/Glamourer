@@ -8,7 +8,7 @@ using Penumbra.GameData.Structs;
 
 namespace Glamourer.Unlocks;
 
-public sealed class FavoriteManager : ISavable, IService
+public sealed class FavoriteManager : ISavable, IScopedService
 {
     public readonly record struct FavoriteHairStyle(Gender Gender, SubRace Race, CustomizeIndex Type, CustomizeValue Id)
     {

@@ -8,7 +8,7 @@ using Penumbra.GameData.Interop;
 
 namespace Glamourer.Interop;
 
-public unsafe sealed class VieraEarService : IDisposable, IRequiredService
+public unsafe sealed class VieraEarService : IDisposable, IRequiredService, IScopedService
 {
     private readonly PenumbraReloaded     _penumbra;
     private readonly IGameInteropProvider _interop;

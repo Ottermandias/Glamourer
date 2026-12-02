@@ -4,7 +4,7 @@ using Luna;
 
 namespace Glamourer.Interop.Penumbra;
 
-public sealed class ModUsageInformer : IDisposable, IRequiredService
+public sealed class ModUsageInformer : IDisposable, IRequiredService, IScopedService
 {
     private readonly PenumbraSubscriber _penumbra;
     private readonly DesignManager      _designs;

@@ -4,13 +4,13 @@ using Glamourer.Interop.Material;
 using ImSharp;
 using Luna;
 using Penumbra.GameData.Enums;
-using Penumbra.GameData.Files.MaterialStructs;
+using Penumbra.GameData.Files.Materials;
 using Penumbra.GameData.Gui;
 
 namespace Glamourer.Gui.Materials;
 
-public unsafe class MaterialDrawer(DesignManager designManager, Configuration config, TextureArraySlicePickers textureArraySlicePickers)
-    : IService
+public class MaterialDrawer(DesignManager designManager, Configuration config, TextureArraySlicePickers textureArraySlicePickers)
+    : IUiService
 {
     public const float SliderWidth      = 90;
     public const float ModeWidth        = 45;

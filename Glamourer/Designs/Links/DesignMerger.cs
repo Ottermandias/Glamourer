@@ -18,7 +18,7 @@ public class DesignMerger(
     CustomizeService customizeService,
     Configuration config,
     ItemUnlockManager itemUnlocks,
-    CustomizeUnlockManager customizeUnlocks) : IService
+    CustomizeUnlockManager customizeUnlocks) : IScopedService
 {
     public MergedDesign Merge(LinkContainer designs, in CustomizeArray currentCustomize, in DesignData baseRef, bool respectOwnership,
         bool modAssociations)

@@ -11,7 +11,7 @@ public sealed class CustomizeService(
     HumanModelList humanModels,
     NpcCustomizeSet npcCustomizeSet,
     CustomizeManager manager)
-    : IAsyncService
+    : IAsyncService, IScopedService
 {
     public readonly HumanModelList   HumanModels     = humanModels;
     public readonly CustomizeManager Manager         = manager;

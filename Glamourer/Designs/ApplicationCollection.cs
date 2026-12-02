@@ -19,13 +19,15 @@ public record struct ApplicationCollection(
     public static readonly ApplicationCollection None = new(0, 0, CustomizeFlag.BodyType, 0, 0, 0);
 
     public static readonly ApplicationCollection Equipment = new(EquipFlagExtensions.All, BonusExtensions.All,
-        CustomizeFlag.BodyType, CrestExtensions.AllRelevant, 0, MetaFlag.HatState | MetaFlag.WeaponState | MetaFlag.VisorState | MetaFlag.EarState);
+        CustomizeFlag.BodyType, CrestExtensions.AllRelevant, 0,
+        MetaFlag.HatState | MetaFlag.WeaponState | MetaFlag.VisorState | MetaFlag.EarState);
 
     public static readonly ApplicationCollection Customizations = new(0, 0, CustomizeFlagExtensions.AllRelevant, 0,
         CustomizeParameterExtensions.All, MetaFlag.Wetness);
 
     public static readonly ApplicationCollection Default = new(EquipFlagExtensions.All, BonusExtensions.All,
-        CustomizeFlagExtensions.AllRelevant, CrestExtensions.AllRelevant, 0, MetaFlag.HatState | MetaFlag.VisorState | MetaFlag.WeaponState | MetaFlag.EarState);
+        CustomizeFlagExtensions.AllRelevant, CrestExtensions.AllRelevant, 0,
+        MetaFlag.HatState | MetaFlag.VisorState | MetaFlag.WeaponState | MetaFlag.EarState);
 
     public static ApplicationCollection FromKeys()
         => (Im.Io.KeyControl, Im.Io.KeyShift) switch
@@ -55,6 +57,23 @@ public record struct ApplicationCollection(
         Customize  =  0;
         Parameters =  0;
         Meta       &= MetaFlag.Wetness;
+    }
+
+    public static ApplicationCollection FromUpdateFlags(DesignUpdateFlag flags)
+    {
+        var equipMask = (flags & (DesignUpdateFlag.SkipEquipment | DesignUpdateFlag.SkipStains)) switch
+        {
+            DesignUpdateFlag.SkipEquipment => EquipFlagExtensions.AllStains,
+            DesignUpdateFlag.SkipStains    => EquipFlagExtensions.AllItems,
+            0                              => EquipFlagExtensions.All,
+            _                              => default,
+        };
+        var bonusMask     = flags.HasFlag(DesignUpdateFlag.SkipBonusItems) ? default : BonusExtensions.All;
+        var customizeMask = flags.HasFlag(DesignUpdateFlag.SkipCustomize) ? CustomizeFlag.BodyType : CustomizeFlagExtensions.AllRelevant;
+        var crestMask     = flags.HasFlag(DesignUpdateFlag.SkipCrests) ? default : CrestExtensions.AllRelevant;
+        var parameterMask = flags.HasFlag(DesignUpdateFlag.SkipParameters) ? default : CustomizeParameterExtensions.All;
+        var metaMask = flags.HasFlag(DesignUpdateFlag.SkipMeta) ? default : MetaExtensions.All;
+        return new ApplicationCollection(equipMask, bonusMask, customizeMask, crestMask, parameterMask, metaMask);
     }
 
     public ApplicationCollection Restrict(ApplicationCollection old)
